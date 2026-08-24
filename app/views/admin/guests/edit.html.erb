@@ -1,0 +1,64 @@
+<% page_title "Editar invitado" %>
+
+<div class="max-w-xl">
+  <%= form_with model: @guest, url: admin_guest_path(@guest), method: :patch, class: "space-y-6" do |f| %>
+    <% if @guest.errors.any? || @guest.rsvp&.errors&.any? %>
+      <div class="rounded-[var(--radius-md)] border border-[var(--color-destructive)] bg-[var(--color-destructive)]/10 p-4">
+        <ul class="space-y-1 text-sm text-[var(--color-destructive)]">
+          <% (@guest.errors.full_messages + (@guest.rsvp&.errors&.full_messages || [])).each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <%= render Ui::InputComponent.new(name: "user[first_name]", id: "user_first_name",
+                                        label: "Nombre", value: @guest.first_name, required: true) %>
+      <%= render Ui::InputComponent.new(name: "user[last_name]", id: "user_last_name",
+                                        label: "Apellido", value: @guest.last_name, required: true) %>
+    </div>
+
+    <%= render Ui::InputComponent.new(name: "user[email]", id: "user_email", type: "email",
+                                      label: "Email", value: @guest.email, required: true) %>
+    <%= render Ui::InputComponent.new(name: "user[phone]", id: "user_phone", type: "tel",
+                                      label: "Teléfono", value: @guest.phone) %>
+
+    <% if @guest.rsvp.present? %>
+      <div class="border-t border-[var(--color-border)] pt-6 space-y-4">
+        <h3 class="text-sm font-semibold text-[var(--color-foreground)]">Respuesta</h3>
+
+        <div class="space-y-1.5">
+          <label for="user_rsvp_attending" class="block text-sm font-medium">Asistencia</label>
+          <select name="user[rsvp][attending]" id="user_rsvp_attending"
+                  class="flex h-10 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]">
+            <option value="true" <%= "selected" if @guest.rsvp.attending? %>>Confirmado</option>
+            <option value="false" <%= "selected" unless @guest.rsvp.attending? %>>No asiste</option>
+          </select>
+        </div>
+
+        <%= render Ui::InputComponent.new(name: "user[rsvp][party_size]", id: "user_rsvp_party_size",
+                                          type: "number", label: "Personas",
+                                          value: @guest.rsvp.party_size, min: 1, max: Rsvp::MAX_PARTY_SIZE) %>
+
+        <div class="space-y-1.5">
+          <label for="user_rsvp_dietary_notes" class="block text-sm font-medium">Restricciones alimentarias</label>
+          <textarea name="user[rsvp][dietary_notes]" id="user_rsvp_dietary_notes" rows="2" maxlength="500"
+                    class="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"><%= @guest.rsvp.dietary_notes %></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="user_rsvp_message" class="block text-sm font-medium">Mensaje</label>
+          <textarea name="user[rsvp][message]" id="user_rsvp_message" rows="3" maxlength="1000"
+                    class="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"><%= @guest.rsvp.message %></textarea>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-3">
+      <%= render Ui::ButtonComponent.new(type: "submit") { "Guardar" } %>
+      <%= link_to "Cancelar", admin_guest_path(@guest),
+                  class: "text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,25 @@
+Hola <%= @guest.first_name %>,
+
+<% if @rsvp.attending? -%>
+¡Qué gusto! Confirmamos tu asistencia a nuestra boda<%= " para #{@rsvp.party_size} personas" if @rsvp.party_size > 1 %>.
+
+<% if WeddingSetting.wedding_date.present? -%>
+Fecha: <%= l(WeddingSetting.wedding_date.to_date, format: :long) %>
+<% end -%>
+<% if WeddingSetting.get("ceremony_venue").present? -%>
+Ceremonia: <%= WeddingSetting.get("ceremony_time") %> · <%= WeddingSetting.get("ceremony_venue") %>
+<% end -%>
+<% if WeddingSetting.get("reception_venue").present? -%>
+Recepción: <%= WeddingSetting.get("reception_time") %> · <%= WeddingSetting.get("reception_venue") %>
+<% end -%>
+<% if WeddingSetting.get("dress_code").present? -%>
+Vestimenta: <%= WeddingSetting.get("dress_code") %>
+<% end -%>
+<% else -%>
+Recibimos tu respuesta: no podrás acompañarnos. Gracias por avisarnos — te vamos a extrañar ese día.
+<% end -%>
+
+Si necesitas cambiar tu respuesta, vuelve a llenar el formulario en la invitación con este mismo correo.
+
+Con cariño,
+<%= couple_names %>

@@ -44,7 +44,7 @@ Rails.application.configure do
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
   config.action_mailer.delivery_method = :letter_opener_web
 
-  # Use async queue adapter in dev so emails don't require Redis/Sidekiq
+  # Emails go through the in-process async adapter — no Redis or worker needed.
   config.active_job.queue_adapter = :async
 
   # Print deprecation notices to the Rails logger.

@@ -1,57 +1,122 @@
-<% content_for(:title) { StudioSetting.get("studio_name") } %>
+<% content_for(:title) { "#{WeddingSetting.couple_names} — Nuestra boda" } %>
+<% wedding_at = WeddingSetting.wedding_date %>
 
-<%# Hero %>
-<section class="relative overflow-hidden">
-  <div class="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900"></div>
-  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 lg:py-36">
-    <div class="max-w-2xl">
-      <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-        Tienda &middot; Eventos &middot; Comunidad
-      </h1>
-      <p class="mt-6 text-lg text-white/80 max-w-lg">
-        Descubre nuestros productos, asiste a nuestros eventos y forma parte de la comunidad.
+<%# ── Hero ─────────────────────────────────────────────────────────────── %>
+<section class="relative overflow-hidden bg-[var(--color-background)]">
+  <div class="mx-auto max-w-3xl px-6 py-20 sm:py-28 text-center">
+    <p class="text-xs uppercase tracking-[0.35em] text-[var(--color-muted-foreground)]">
+      Nos casamos
+    </p>
+
+    <h1 class="mt-8 text-6xl sm:text-8xl leading-none text-[var(--color-foreground)]" style="font-family: var(--font-heading);">
+      <%= WeddingSetting.get("partner_one") %>
+      <span class="block my-2 text-4xl sm:text-5xl text-[var(--color-primary)] italic">&amp;</span>
+      <%= WeddingSetting.get("partner_two") %>
+    </h1>
+
+    <div class="mt-10 flex items-center justify-center gap-4">
+      <span class="h-px w-12 bg-[var(--color-border)]"></span>
+      <span class="h-1.5 w-1.5 rotate-45 bg-[var(--color-primary)]"></span>
+      <span class="h-px w-12 bg-[var(--color-border)]"></span>
+    </div>
+
+    <% if wedding_at.present? %>
+      <p class="mt-10 text-xl sm:text-2xl text-[var(--color-foreground)]" style="font-family: var(--font-heading);">
+        <%= wedding_date_long %>
       </p>
-      <div class="mt-8 flex flex-wrap gap-4">
-        <%= link_to products_path, class: "inline-flex items-center px-6 py-3 text-sm font-semibold text-[var(--color-primary)] bg-white rounded-lg hover:bg-gray-50 transition-colors shadow-lg" do %>
-          Ver Tienda
-          <svg class="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-        <% end %>
-        <%= link_to "Próximos Eventos", events_path, class: "inline-flex items-center px-6 py-3 text-sm font-semibold text-white border border-white/30 rounded-lg hover:bg-white/10 transition-colors" %>
+    <% end %>
+
+    <% if WeddingSetting.get("invitation_message").present? %>
+      <p class="mt-6 mx-auto max-w-xl text-base leading-relaxed text-[var(--color-muted-foreground)]">
+        <%= WeddingSetting.get("invitation_message") %>
+      </p>
+    <% end %>
+
+    <%# ── Countdown ─────────────────────────────────────────────────────── %>
+    <% if wedding_at.present? %>
+      <div class="mt-12" data-controller="countdown" data-countdown-deadline-value="<%= wedding_at.iso8601 %>">
+        <div class="grid grid-cols-4 gap-3 sm:gap-4 max-w-lg mx-auto" data-countdown-units>
+          <% [ [ "days", "Días" ], [ "hours", "Horas" ], [ "minutes", "Min" ], [ "seconds", "Seg" ] ].each do |unit, label| %>
+            <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)] py-4 shadow-[var(--shadow-sm)]">
+              <p class="text-2xl sm:text-3xl tabular-nums text-[var(--color-foreground)]" style="font-family: var(--font-heading);"
+                 data-countdown-target="<%= unit %>">--</p>
+              <p class="mt-1 text-[10px] uppercase tracking-widest text-[var(--color-muted-foreground)]"><%= label %></p>
+            </div>
+          <% end %>
+        </div>
+        <p class="hidden text-lg text-[var(--color-primary)]" style="font-family: var(--font-heading);" data-countdown-target="passed">
+          ¡Hoy es el gran día!
+        </p>
       </div>
+    <% end %>
+
+    <div class="mt-12">
+      <a href="#rsvp" class="inline-flex items-center justify-center h-12 px-8 rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] text-sm font-medium tracking-wide hover:opacity-90 transition-opacity">
+        Confirmar asistencia
+      </a>
     </div>
   </div>
 </section>
 
-<%# Próximos eventos %>
-<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
-  <div class="flex items-end justify-between mb-8">
-    <div>
-      <h2 class="text-2xl font-bold text-[var(--color-foreground)]">Próximos Eventos</h2>
-      <p class="text-[var(--color-muted-foreground)] mt-1">No te pierdas lo que viene</p>
-    </div>
-    <%= link_to events_path, class: "hidden sm:inline-flex items-center text-sm font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors" do %>
-      Ver todos
-      <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-    <% end %>
-  </div>
+<%# ── Details ──────────────────────────────────────────────────────────── %>
+<section class="border-t border-[var(--color-border)] bg-[var(--color-muted)]/30">
+  <div class="mx-auto max-w-4xl px-6 py-20">
+    <h2 class="text-center text-4xl text-[var(--color-foreground)]" style="font-family: var(--font-heading);">
+      Los detalles
+    </h2>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-    <% Event.published.where("date >= ?", Date.current).order(:date).limit(6).each do |event| %>
-      <%= link_to event_path(event), class: "group block" do %>
-        <div class="bg-white rounded-xl border border-[var(--color-border)] p-5 hover:shadow-md hover:border-[var(--color-primary)]/30 transition-all">
-          <h3 class="font-semibold text-[var(--color-foreground)] group-hover:text-[var(--color-primary)] transition-colors"><%= event.title %></h3>
-          <div class="flex items-center gap-3 text-sm text-[var(--color-muted-foreground)] mt-2">
-            <span><%= event.date.strftime("%A, %d %b") %></span>
-            <% if event.start_time %>
-              <span>&middot;</span>
-              <span><%= event.start_time.strftime("%l:%M %p").strip %></span>
-            <% end %>
-          </div>
-          <% if event.location.present? %>
-            <p class="text-sm text-[var(--color-muted-foreground)] mt-2"><%= event.location %></p>
-          <% end %>
-        </div>
+    <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      <%= render "pages/detail_card",
+                 label: "Ceremonia",
+                 time: WeddingSetting.get("ceremony_time"),
+                 venue: WeddingSetting.get("ceremony_venue"),
+                 address: WeddingSetting.get("ceremony_address") %>
+
+      <%= render "pages/detail_card",
+                 label: "Recepción",
+                 time: WeddingSetting.get("reception_time"),
+                 venue: WeddingSetting.get("reception_venue"),
+                 address: WeddingSetting.get("reception_address") %>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--color-muted-foreground)]">
+      <% if WeddingSetting.get("dress_code").present? %>
+        <p>Código de vestimenta: <span class="text-[var(--color-foreground)] font-medium"><%= WeddingSetting.get("dress_code") %></span></p>
       <% end %>
+
+      <% if WeddingSetting.get("maps_url").present? %>
+        <%= link_to WeddingSetting.get("maps_url"), target: "_blank", rel: "noopener",
+                    class: "inline-flex items-center gap-1.5 underline hover:text-[var(--color-foreground)]" do %>
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          Cómo llegar
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<%# ── RSVP ─────────────────────────────────────────────────────────────── %>
+<section id="rsvp" class="border-t border-[var(--color-border)] bg-[var(--color-background)]">
+  <div class="mx-auto max-w-xl px-6 py-20">
+    <h2 class="text-center text-4xl text-[var(--color-foreground)]" style="font-family: var(--font-heading);">
+      Confirma tu asistencia
+    </h2>
+
+    <% if WeddingSetting.rsvp_deadline.present? && @rsvp_open %>
+      <p class="mt-3 text-center text-sm text-[var(--color-muted-foreground)]">
+        Por favor confirma antes del <%= ldate(WeddingSetting.rsvp_deadline, :long) %>.
+      </p>
+    <% end %>
+
+    <% if @rsvp_open %>
+      <%= render "pages/rsvp_form" %>
+    <% else %>
+      <p class="mt-8 text-center text-[var(--color-muted-foreground)]">
+        La fecha límite para confirmar ya pasó.
+        <% if WeddingSetting.get("contact_email").present? %>
+          Escríbenos a <%= mail_to WeddingSetting.get("contact_email"), class: "underline" %> y lo resolvemos.
+        <% end %>
+      </p>
     <% end %>
   </div>
 </section>

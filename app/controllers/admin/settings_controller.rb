@@ -1,17 +1,14 @@
 module Admin
   class SettingsController < BaseController
-    skip_after_action :verify_authorized
-    skip_after_action :verify_policy_scoped
-
     def show
+      @settings = WeddingSetting::ALLOWED_KEYS.index_with { |key| WeddingSetting.get(key) }
     end
 
     def update
-      params[:settings]&.each do |key, value|
-        StudioSetting.set(key, value)
-      end
+      submitted = params.fetch(:settings, {}).permit(*WeddingSetting::ALLOWED_KEYS)
+      submitted.each { |key, value| WeddingSetting.set(key, value) }
 
-      redirect_to admin_settings_path, notice: "Configuración actualizada exitosamente."
+      redirect_to admin_settings_path, notice: "Invitación actualizada."
     end
   end
 end

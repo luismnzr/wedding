@@ -13,7 +13,7 @@ Rails.application.configure do
     policy.script_src  :self, :https
     policy.style_src   :self, :https, :unsafe_inline
     policy.connect_src :self, :https
-    policy.frame_src   :self, "https://js.stripe.com", "https://hooks.stripe.com"
+    policy.frame_src   :self
     policy.child_src   :blob
   end
 

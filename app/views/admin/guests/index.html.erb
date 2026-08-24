@@ -1,0 +1,82 @@
+<% page_title "Invitados" %>
+
+<div class="space-y-4">
+  <%# ── Filters ─────────────────────────────────────────────────────────── %>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <%= form_with url: admin_guests_path, method: :get, class: "flex gap-2 flex-1 max-w-md" do %>
+      <input type="search" name="q" value="<%= params[:q] %>" placeholder="Buscar por nombre o email"
+             class="flex h-10 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]">
+      <% if params[:status].present? %>
+        <input type="hidden" name="status" value="<%= params[:status] %>">
+      <% end %>
+      <%= render Ui::ButtonComponent.new(type: "submit", variant: :secondary) { "Buscar" } %>
+    <% end %>
+
+    <%= link_to "Exportar CSV", export_admin_guests_path(format: :csv),
+                class: "inline-flex items-center justify-center h-10 px-4 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-medium hover:bg-[var(--color-muted)] transition-colors" %>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <% [ [ nil, "Todos" ], [ "attending", "Confirmados" ], [ "declined", "No asisten" ], [ "pending", "Sin responder" ] ].each do |value, label| %>
+      <% active = @status == value || (value.nil? && @status.blank?) %>
+      <%= link_to label, admin_guests_path(status: value, q: params[:q]),
+                  class: "px-3 py-1.5 rounded-[var(--radius-full)] text-xs font-medium transition-colors #{active ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground)]' : 'border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]'}" %>
+    <% end %>
+  </div>
+
+  <%# ── Table ───────────────────────────────────────────────────────────── %>
+  <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden">
+    <% if @guests.any? %>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="border-b border-[var(--color-border)] bg-[var(--color-muted)]/40">
+            <tr>
+              <th class="px-4 py-3 text-left font-medium text-[var(--color-muted-foreground)]">Invitado</th>
+              <th class="px-4 py-3 text-left font-medium text-[var(--color-muted-foreground)]">Contacto</th>
+              <th class="px-4 py-3 text-left font-medium text-[var(--color-muted-foreground)]">Estado</th>
+              <th class="px-4 py-3 text-right font-medium text-[var(--color-muted-foreground)]">Personas</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--color-border)]">
+            <% @guests.each do |guest| %>
+              <tr class="hover:bg-[var(--color-muted)]/30 transition-colors">
+                <td class="px-4 py-3">
+                  <%= link_to guest.full_name, admin_guest_path(guest),
+                              class: "font-medium text-[var(--color-card-foreground)] hover:text-[var(--color-primary)]" %>
+                  <% if guest.rsvp&.dietary_notes.present? %>
+                    <p class="text-xs text-[var(--color-warning)]">Restricciones alimentarias</p>
+                  <% end %>
+                </td>
+                <td class="px-4 py-3 text-[var(--color-muted-foreground)]">
+                  <p><%= guest.email %></p>
+                  <% if guest.phone.present? %>
+                    <p class="text-xs"><%= guest.phone %></p>
+                  <% end %>
+                </td>
+                <td class="px-4 py-3"><%= rsvp_status_badge(guest.rsvp) %></td>
+                <td class="px-4 py-3 text-right tabular-nums text-[var(--color-muted-foreground)]">
+                  <%= guest.rsvp&.attending? ? guest.rsvp.party_size : "—" %>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <%= link_to "Editar", edit_admin_guest_path(guest),
+                              class: "text-xs text-[var(--color-primary)] hover:underline" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @pagy.pages > 1 %>
+        <div class="px-4 py-3 border-t border-[var(--color-border)]">
+          <%= pagy_nav_tag(@pagy) %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="px-6 py-12 text-center text-sm text-[var(--color-muted-foreground)]">
+        No hay invitados que coincidan con este filtro.
+      </p>
+    <% end %>
+  </div>
+</div>

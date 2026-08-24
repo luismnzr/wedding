@@ -1,0 +1,10 @@
+<div class="space-y-4">
+  <h3 class="text-sm font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"><%= title %></h3>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <% fields.each do |key, label, type| %>
+      <%= render Ui::InputComponent.new(name: "settings[#{key}]", id: "settings_#{key}",
+                                        type: type, label: label, value: settings[key]) %>
+    <% end %>
+  </div>
+</div>

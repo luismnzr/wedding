@@ -8,17 +8,14 @@ require "active_record/railtie"
 require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
-require "action_mailbox/engine"
-require "action_text/engine"
 require "action_view/railtie"
-require "action_cable/engine"
 require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-module EclipseV1
+module Wedding
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.2
@@ -28,17 +25,17 @@ module EclipseV1
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
-    # Configuration for the application, engines, and railties goes here.
-    #
-    # These settings can be overridden in specific environments using the files
-    # in config/environments, which are processed later.
-    #
-    # config.time_zone = "Central Time (US & Canada)"
-    # config.eager_load_paths << Rails.root.join("extras")
-
     # Don't generate system test files.
     config.generators.system_tests = nil
-    config.active_job.queue_adapter = :sidekiq
+
+    # The only background work is the RSVP confirmation email, so the in-process
+    # async adapter is enough — no Redis or worker dyno to run.
+    config.active_job.queue_adapter = :async
+
     config.time_zone = "Central Time (US & Canada)"
+
+    # The UI is Spanish-first; rails-i18n provides the es locale data.
+    config.i18n.default_locale = :es
+    config.i18n.available_locales = [ :es, :en ]
   end
 end

@@ -14,5 +14,9 @@ module Ui
       @hint = hint
       @extra_attrs = extra_attrs
     end
+
+    def password?
+      @type == "password"
+    end
   end
 end

@@ -9,5 +9,5 @@ Rails.application.config.permissions_policy do |policy|
   policy.microphone  :none
   policy.usb         :none
   policy.fullscreen  :self
-  policy.payment     :self, "https://js.stripe.com"
+  policy.payment     :none
 end

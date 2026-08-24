@@ -1,0 +1,8 @@
+<% highlight = local_assigns.fetch(:highlight, false) %>
+<div class="rounded-[var(--radius-lg)] border <%= highlight ? "border-[var(--color-primary)]" : "border-[var(--color-border)]" %> bg-[var(--color-card)] p-5">
+  <p class="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]"><%= label %></p>
+  <p class="mt-2 text-3xl font-semibold <%= highlight ? "text-[var(--color-primary)]" : "text-[var(--color-card-foreground)]" %>">
+    <%= value %>
+  </p>
+  <p class="mt-1 text-xs text-[var(--color-muted-foreground)]"><%= hint %></p>
+</div>

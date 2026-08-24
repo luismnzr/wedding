@@ -1,17 +1,4 @@
 module ApplicationHelper
-  SHIPPING_STATUS_LABELS = {
-    "unfulfilled" => "Por enviar",
-    "fulfilled"   => "Preparado",
-    "shipped"     => "Enviado",
-    "delivered"   => "Entregado"
-  }.freeze
-
-  ORDER_STATUS_LABELS = {
-    "pending"   => "Pendiente",
-    "completed" => "Completado",
-    "cancelled" => "Cancelado"
-  }.freeze
-
   def page_title(title)
     content_for(:title) { title }
     content_for(:page_title) { title }
@@ -21,11 +8,26 @@ module ApplicationHelper
     pagy.series_nav.html_safe
   end
 
-  def t_shipping_status(status)
-    SHIPPING_STATUS_LABELS[status.to_s] || status.to_s.titleize
+  # Nil-safe localized date/time formatting (l raises on nil)
+  def ldate(value, format)
+    l(value, format: format) if value.present?
   end
 
-  def t_order_status(status)
-    ORDER_STATUS_LABELS[status.to_s] || status.to_s.titleize
+  # "Sábado 12 de julio de 2026" — the invitation's headline date.
+  def wedding_date_long
+    date = WeddingSetting.wedding_date
+    return nil if date.blank?
+
+    l(date.to_date, format: :long).capitalize
+  end
+
+  def rsvp_status_badge(rsvp)
+    if rsvp.nil?
+      render Ui::BadgeComponent.new(text: "Sin responder", variant: :outline)
+    elsif rsvp.attending?
+      render Ui::BadgeComponent.new(text: "Confirmado", variant: :success)
+    else
+      render Ui::BadgeComponent.new(text: "No asiste", variant: :secondary)
+    end
   end
 end

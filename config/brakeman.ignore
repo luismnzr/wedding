@@ -1,46 +1,24 @@
 {
   "ignored_warnings": [
     {
-      "warning_type": "Mass Assignment",
-      "warning_code": 105,
-      "check_name": "PermitAttributes",
-      "message": "Potentially dangerous key allowed for mass assignment",
-      "file": "app/controllers/admin/users_controller.rb",
-      "code": "params.require(:user).permit(:first_name, :last_name, :email, :role, :active, :phone, :photo, :stripe_customer_id, :notes, :featured)",
+      "warning_type": "Unmaintained Dependency",
+      "warning_code": 124,
+      "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",
+      "check_name": "EOLRails",
+      "message": "Support for Rails 7.2.3.2 ended on 2026-08-09",
+      "file": "Gemfile.lock",
+      "line": 511,
+      "link": "https://brakemanscanner.org/docs/warning_types/unmaintained_dependency/",
+      "code": null,
       "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Admin::UsersController",
-        "method": "user_params"
-      },
-      "user_input": ":role",
-      "confidence": "Medium",
+      "location": null,
+      "user_input": null,
+      "confidence": "High",
       "cwe_id": [
-        915
+        1104
       ],
-      "note": "Admin-only controller gated by Admin::BaseController. Admins are authorized to update user role and active status."
-    },
-    {
-      "warning_type": "Mass Assignment",
-      "warning_code": 105,
-      "check_name": "PermitAttributes",
-      "message": "Potentially dangerous key allowed for mass assignment",
-      "file": "app/controllers/admin/users_controller.rb",
-      "code": "params.require(:user).permit(:first_name, :last_name, :email, :role, :active, :phone, :password, :password_confirmation, :photo)",
-      "render_path": null,
-      "location": {
-        "type": "method",
-        "class": "Admin::UsersController",
-        "method": "user_create_params"
-      },
-      "user_input": ":role",
-      "confidence": "Medium",
-      "cwe_id": [
-        915
-      ],
-      "note": "Admin-only controller gated by Admin::BaseController. Admins are authorized to assign role and active status when creating users."
+      "note": "Inherited from the Eclipse base, which pins Rails 7.2. Upgrading the Rails major version is its own piece of work — tracked separately, not silenced permanently."
     }
   ],
-  "updated": "2026-04-30 00:00:00 +0000",
-  "brakeman_version": "8.0.2"
+  "brakeman_version": "8.0.6"
 }

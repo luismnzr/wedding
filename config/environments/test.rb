@@ -41,6 +41,8 @@ Rails.application.configure do
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.
+  config.active_job.queue_adapter = :test
+
   config.action_mailer.delivery_method = :test
 
   # Unlike controllers, the mailer instance doesn't have any context about the
@@ -64,6 +66,4 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
-
-  config.active_job.queue_adapter = :test
 end

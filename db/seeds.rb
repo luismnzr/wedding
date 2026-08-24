@@ -1,74 +1,37 @@
-# frozen_string_literal: true
+# Creates the couple's admin account and fills in the invitation defaults so a
+# fresh instance renders something sensible before anything is configured.
+#
+# Override the admin credentials with ADMIN_EMAIL / ADMIN_PASSWORD when seeding
+# a real deployment.
 
-puts "Seeding database..."
+admin_email = ENV.fetch("ADMIN_EMAIL", "novios@boda.test")
+admin_password = ENV.fetch("ADMIN_PASSWORD", "password")
 
-StudioSetting::DEFAULTS.each do |key, value|
-  StudioSetting.find_or_create_by!(key: key) do |setting|
-    setting.value = value
-  end
-end
-StudioSetting.set("studio_name", "Studio")
-StudioSetting.set("studio_email", "hola@example.com")
-StudioSetting.set("studio_phone", "+52 55 0000 0000")
-StudioSetting.set("studio_address", "Calle Ejemplo 123, Ciudad")
-puts "  ✓ Studio settings"
+admin = User.find_or_initialize_by(email: admin_email)
+admin.assign_attributes(
+  first_name: "Ana",
+  last_name: "y Luis",
+  role: :admin,
+  password: admin_password,
+  password_confirmation: admin_password
+)
+admin.save!
+puts "Admin: #{admin.email}"
 
-User.find_or_create_by!(email: "admin@example.com") do |u|
-  u.first_name = "Admin"
-  u.last_name = "User"
-  u.password = "password"
-  u.password_confirmation = "password"
-  u.role = :admin
-end
+{
+  "partner_one" => "Ana",
+  "partner_two" => "Luis",
+  "wedding_date" => 6.months.from_now.to_date.to_s,
+  "ceremony_time" => "17:00",
+  "ceremony_venue" => "Parroquia de San Miguel",
+  "ceremony_address" => "Plaza Principal 1, Centro",
+  "reception_time" => "19:00",
+  "reception_venue" => "Hacienda Los Encinos",
+  "reception_address" => "Camino a Los Encinos km 4",
+  "dress_code" => "Formal",
+  "rsvp_deadline" => 5.months.from_now.to_date.to_s,
+  "contact_email" => admin_email,
+  "invitation_message" => "Nos casamos y queremos celebrarlo contigo."
+}.each { |key, value| WeddingSetting.set(key, value) }
 
-User.find_or_create_by!(email: "student@example.com") do |u|
-  u.first_name = "Student"
-  u.last_name = "Demo"
-  u.password = "password"
-  u.password_confirmation = "password"
-  u.role = :student
-end
-puts "  ✓ Users"
-
-SubscriptionPlan.find_or_create_by!(name: "Membresía Mensual") do |sp|
-  sp.price = 499.00
-  sp.interval = "monthly"
-  sp.description = "Acceso a contenido exclusivo para miembros."
-end
-
-SubscriptionPlan.find_or_create_by!(name: "Membresía Anual") do |sp|
-  sp.price = 4990.00
-  sp.interval = "annual"
-  sp.description = "Acceso a contenido exclusivo todo el año. Ahorra 17%."
-end
-puts "  ✓ Subscription plans"
-
-Product.find_or_create_by!(slug: "playera-studio") do |p|
-  p.name = "Playera Studio"
-  p.sku = "STD-TEE-001"
-  p.kind = "physical"
-  p.price = 450.00
-  p.stock_quantity = 25
-  p.requires_shipping = true
-  p.shipping_cost = 99.00
-  p.description = "Playera de algodón orgánico, corte unisex. Disponible en talla M."
-  p.active = true
-end
-puts "  ✓ Products"
-
-Event.find_or_create_by!(title: "Taller de bienvenida") do |e|
-  e.description = "Una sesión introductoria para conocer la comunidad. Incluye snacks y bebidas."
-  e.date = 2.weeks.from_now.to_date
-  e.start_time = Time.zone.parse("18:00")
-  e.end_time = Time.zone.parse("20:00")
-  e.location = "Calle Ejemplo 123, Ciudad"
-  e.capacity = 30
-  e.spots_remaining = 30
-  e.price = 250.00
-  e.published = true
-end
-puts "  ✓ Events"
-
-puts "\nSeeding complete!"
-puts "  Admin:   admin@example.com / password"
-puts "  Student: student@example.com / password"
+puts "Invitación configurada para #{WeddingSetting.couple_names}"

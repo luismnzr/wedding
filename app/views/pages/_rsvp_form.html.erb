@@ -1,0 +1,82 @@
+<%= form_with url: rsvp_path, scope: :rsvp, method: :post, class: "mt-10 space-y-6",
+              data: { controller: "rsvp" } do |f| %>
+
+  <% if @form_errors.present? %>
+    <div class="rounded-[var(--radius-md)] border border-[var(--color-destructive)] bg-[var(--color-destructive)]/10 p-4">
+      <ul class="space-y-1 text-sm text-[var(--color-destructive)]">
+        <% @form_errors.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= render Ui::InputComponent.new(name: "rsvp[first_name]", id: "rsvp_first_name",
+                                      label: "Nombre", value: @guest.first_name, required: true) %>
+    <%= render Ui::InputComponent.new(name: "rsvp[last_name]", id: "rsvp_last_name",
+                                      label: "Apellido", value: @guest.last_name, required: true) %>
+  </div>
+
+  <%= render Ui::InputComponent.new(name: "rsvp[email]", id: "rsvp_email", type: "email",
+                                    label: "Email", value: @guest.email, required: true,
+                                    hint: "Te enviaremos la confirmación aquí.") %>
+
+  <div class="space-y-1.5">
+    <label for="rsvp_phone" class="block text-sm font-medium text-[var(--color-foreground)]">Teléfono</label>
+    <%= render "shared/phone_field", field_name: "rsvp[phone]", input_id: "rsvp_phone",
+               value: @guest.phone, required: false %>
+  </div>
+
+  <%# ── Attending ──────────────────────────────────────────────────────── %>
+  <fieldset class="space-y-3">
+    <legend class="block text-sm font-medium text-[var(--color-foreground)]">¿Nos acompañas? *</legend>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <% [ [ true, "Sí, ahí estaré", "🥂" ], [ false, "No podré asistir", "💌" ] ].each do |value, label, icon| %>
+        <label class="relative flex cursor-pointer items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 transition-colors hover:bg-[var(--color-muted)]/50 has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-[var(--color-primary)]/10">
+          <input type="radio" name="rsvp[attending]" value="<%= value %>" required
+                 class="h-4 w-4 accent-[var(--color-primary)]"
+                 data-action="rsvp#toggle"
+                 data-rsvp-attending-param="<%= value %>"
+                 <%= "checked" if @rsvp.attending == value %>>
+          <span class="text-sm font-medium"><%= icon %> <%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%# Hidden until the guest says yes — a "no" brings nobody. %>
+  <div data-rsvp-target="partyFields" class="<%= "hidden" unless @rsvp.attending %> space-y-6">
+    <%= render Ui::InputComponent.new(name: "rsvp[party_size]", id: "rsvp_party_size", type: "number",
+                                      label: "¿Cuántas personas asisten en total?",
+                                      value: @rsvp.party_size || 1, min: 1, max: Rsvp::MAX_PARTY_SIZE,
+                                      hint: "Incluyéndote a ti.") %>
+
+    <div class="space-y-1.5">
+      <label for="rsvp_dietary_notes" class="block text-sm font-medium text-[var(--color-foreground)]">
+        Restricciones alimentarias
+      </label>
+      <textarea name="rsvp[dietary_notes]" id="rsvp_dietary_notes" rows="2" maxlength="500"
+                placeholder="Vegetariano, alergias, etc."
+                class="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm placeholder:text-[var(--color-muted-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"><%= @rsvp.dietary_notes %></textarea>
+    </div>
+  </div>
+
+  <div class="space-y-1.5">
+    <label for="rsvp_message" class="block text-sm font-medium text-[var(--color-foreground)]">
+      Un mensaje para nosotros
+    </label>
+    <textarea name="rsvp[message]" id="rsvp_message" rows="3" maxlength="1000"
+              placeholder="Opcional"
+              class="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm placeholder:text-[var(--color-muted-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"><%= @rsvp.message %></textarea>
+  </div>
+
+  <%= render Ui::ButtonComponent.new(type: "submit", size: :lg, full_width: true) do %>
+    Enviar confirmación
+  <% end %>
+
+  <p class="text-center text-xs text-[var(--color-muted-foreground)]">
+    Si cambias de opinión, vuelve a enviar el formulario con el mismo email.
+  </p>
+<% end %>

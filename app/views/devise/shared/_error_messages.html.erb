@@ -1,5 +1,5 @@
 <% if resource.errors.any? %>
-  <%= render Ui::AlertComponent.new(variant: :destructive, title: "#{pluralize(resource.errors.count, 'error')} impidieron esta acción:") do %>
+  <%= render Ui::AlertComponent.new(variant: :destructive, title: "#{pluralize(resource.errors.count, 'error', plural: 'errores')} impidieron esta acción:") do %>
     <ul class="list-disc list-inside mt-1">
       <% resource.errors.full_messages.each do |msg| %>
         <li><%= msg %></li>

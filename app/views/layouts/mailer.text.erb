@@ -1,7 +1,7 @@
 <%= yield %>
 
 --
-<%= StudioSetting.get("studio_name") %>
-<%= StudioSetting.get("studio_address") if StudioSetting.get("studio_address").present? %>
-<%= StudioSetting.get("studio_phone") if StudioSetting.get("studio_phone").present? %>
-<%= StudioSetting.get("studio_email") if StudioSetting.get("studio_email").present? %>
+<%= WeddingSetting.couple_names %>
+<%= WeddingSetting.get("ceremony_address") if WeddingSetting.get("ceremony_address").present? %>
+<%= WeddingSetting.get("contact_phone") if WeddingSetting.get("contact_phone").present? %>
+<%= WeddingSetting.get("contact_email") if WeddingSetting.get("contact_email").present? %>

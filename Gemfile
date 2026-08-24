@@ -2,10 +2,8 @@ source "https://rubygems.org"
 
 ruby "3.3.6"
 
-# Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 7.2.2"
 gem "minitest", "~> 5.20"
-# The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.1"
@@ -19,14 +17,6 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
-# Use Redis adapter to run Action Cable in production
-# gem "redis", ">= 4.0.1"
-
-# Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
-# gem "kredis"
-
-# Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -34,20 +24,15 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
-# Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-# gem "image_processing", "~> 1.2"
-
 # Additions
+gem "rails-i18n" # Spanish (and other) locale data for Active Record / Active Model
 gem "devise"
-gem "pundit"
-gem "sidekiq"
-gem "stripe"
 gem "view_component"
-gem "chartkick"
-gem "groupdate"
 gem "pagy"
-gem "image_processing"
-
+gem "postmark-rails"
+gem "rack-attack"
+# CSV leaves the default gems in Ruby 3.4; the guest-list export needs it.
+gem "csv"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -58,9 +43,6 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
-
-  gem "factory_bot_rails"
-  gem "faker"
 end
 
 group :development do
@@ -72,12 +54,7 @@ end
 group :test do
   gem "capybara"
   gem "selenium-webdriver"
+  gem "rails-controller-testing"
 end
 
-
 gem "dotenv-rails", "~> 3.2", groups: [ :development, :test ]
-
-gem "sidekiq-cron", "~> 2.3"
-gem "postmark-rails"
-gem "aws-sdk-s3", require: false
-gem "rack-attack"

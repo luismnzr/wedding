@@ -7,8 +7,6 @@ local:
   root: <%= Rails.root.join("storage") %>
 
 # Single shared bucket for all clients. Each client sets STORAGE_PREFIX
-# (e.g. "studio-alpha") to isolate files under their own path in the bucket.
-# Structure: s3://eclipse-studios/studio-alpha/..., s3://eclipse-studios/studio-beta/...
 amazon:
   service: S3
   access_key_id: <%= ENV["AWS_ACCESS_KEY_ID"] %>

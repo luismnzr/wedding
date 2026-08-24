@@ -1,0 +1,49 @@
+<% page_title @guest.full_name %>
+
+<div class="max-w-2xl space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)]/15">
+        <span class="text-sm font-medium text-[var(--color-primary)]"><%= @guest.initials %></span>
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold text-[var(--color-foreground)]"><%= @guest.full_name %></h2>
+        <p class="text-sm text-[var(--color-muted-foreground)]"><%= @guest.email %></p>
+      </div>
+    </div>
+    <%= rsvp_status_badge(@guest.rsvp) %>
+  </div>
+
+  <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)] divide-y divide-[var(--color-border)]">
+    <%= render "admin/guests/row", label: "Teléfono", value: @guest.phone.presence || "—" %>
+
+    <% if @guest.rsvp.present? %>
+      <%= render "admin/guests/row", label: "Asistencia",
+                 value: @guest.rsvp.attending? ? "Confirmado" : "No asiste" %>
+      <% if @guest.rsvp.attending? %>
+        <%= render "admin/guests/row", label: "Personas", value: @guest.rsvp.party_size %>
+        <%= render "admin/guests/row", label: "Acompañantes", value: @guest.rsvp.companions %>
+        <%= render "admin/guests/row", label: "Restricciones",
+                   value: @guest.rsvp.dietary_notes.presence || "Ninguna" %>
+      <% end %>
+      <%= render "admin/guests/row", label: "Mensaje",
+                 value: @guest.rsvp.message.presence || "—" %>
+      <%= render "admin/guests/row", label: "Respondió",
+                 value: ldate(@guest.rsvp.responded_at, :long) %>
+    <% else %>
+      <%= render "admin/guests/row", label: "Asistencia", value: "Todavía sin responder" %>
+    <% end %>
+
+    <%= render "admin/guests/row", label: "Registrado", value: ldate(@guest.created_at, :long) %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= link_to "Editar", edit_admin_guest_path(@guest),
+                class: "inline-flex items-center justify-center h-10 px-4 rounded-[var(--radius-md)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] text-sm font-medium hover:opacity-90 transition-opacity" %>
+    <%= link_to "Volver", admin_guests_path,
+                class: "inline-flex items-center justify-center h-10 px-4 rounded-[var(--radius-md)] border border-[var(--color-border)] text-sm font-medium hover:bg-[var(--color-muted)] transition-colors" %>
+    <%= button_to "Eliminar", admin_guest_path(@guest), method: :delete,
+                  form: { data: { turbo_confirm: "¿Eliminar a #{@guest.full_name} de la lista?" }, class: "ml-auto" },
+                  class: "inline-flex items-center justify-center h-10 px-4 rounded-[var(--radius-md)] text-sm font-medium text-[var(--color-destructive)] hover:bg-[var(--color-destructive)]/10 transition-colors" %>
+  </div>
+</div>

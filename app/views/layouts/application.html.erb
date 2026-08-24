@@ -1,21 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" class="h-full">
   <head>
-    <title><%= content_for(:title) || StudioSetting.get("studio_name") %></title>
+    <title><%= content_for(:title) || WeddingSetting.couple_names %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= WeddingSetting.get("invitation_message") %>">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#a3946b">
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem("theme");
-          var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (stored === "dark" || (!stored && systemDark)) {
-            document.documentElement.classList.add("dark");
-          }
-        } catch (_) {}
-      })();
-    </script>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= yield :head %>
@@ -23,16 +13,18 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Inter:wght@300;400;500;600&display=swap">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body class="h-full bg-[var(--color-background)] text-[var(--color-foreground)]" style="font-family: var(--font-sans);">
-    <%= render "shared/navbar" %>
     <%= render "shared/flash" %>
 
-    <main class="min-h-[calc(100vh-4rem)]">
+    <main>
       <%= yield %>
     </main>
 

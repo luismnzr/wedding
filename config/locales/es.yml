@@ -1,0 +1,45 @@
+es:
+  # Mexican number conventions ($1,800.00) — rails-i18n's es defaults are
+  # Spain-style (1.800,00) which reads wrong here.
+  number:
+    format:
+      separator: "."
+      delimiter: ","
+
+  date:
+    formats:
+      # "sábado 24 de febrero de 2027" — the invitation's headline date.
+      long: "%A %-d de %B de %Y"
+      short: "%-d de %b"
+  time:
+    formats:
+      long: "%-d de %B de %Y a las %H:%M"
+      short: "%-d/%m/%Y %H:%M"
+
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            password:
+              too_short: "es demasiado corta (%{count} caracteres mínimo)"
+              blank: "no puede estar en blanco"
+    models:
+      user: "Invitado"
+      rsvp: "Confirmación"
+    attributes:
+      user:
+        email: "Correo electrónico"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        first_name: "Nombre"
+        last_name: "Apellido"
+        phone: "Teléfono"
+        role: "Rol"
+        reset_password_token: "Token de restablecimiento"
+      rsvp:
+        attending: "Asistencia"
+        party_size: "Número de personas"
+        dietary_notes: "Restricciones alimentarias"
+        message: "Mensaje"
+        responded_at: "Fecha de respuesta"
