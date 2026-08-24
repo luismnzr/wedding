@@ -84,7 +84,7 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/wedding_test
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/boda_test
         run: |
           bin/rails db:prepare
           bin/rails test
